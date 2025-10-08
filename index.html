@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Silaturahmi Card Game</title>
+<style>
+  :root {
+    --bg:#f8f9fb;
+    --card:#fff;
+    --accent:#1d4ed8;
+    --green:#16a34a;
+    --gray:#6b7280;
+    --muted:#6b7280;
+    --radius:14px;
+    --shadow:0 4px 20px rgba(0,0,0,0.06);
+    font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  body {
+    margin:0;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    color:#111;
+  }
+  .card {
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:30px 28px;
+    max-width:480px;
+    text-align:center;
+  }
+  h1 {font-size:1.4rem;margin:0 0 8px;}
+  p.lead {color:var(--muted);font-size:0.95rem;margin:0 0 18px;}
+
+  /* Tombol */
+  button {
+    border:0;border-radius:10px;font-weight:600;cursor:pointer;transition:0.25s;
+  }
+  .btn-blue {
+    background:var(--accent);
+    color:#fff;
+    padding:12px 28px;
+    font-size:1.05rem;
+    font-weight:700;
+  }
+  .btn-blue:hover {background:#2563eb;}
+
+  .btn-gray {
+    background:var(--gray);
+    color:#fff;
+    padding:8px 18px;
+    font-size:0.9rem;
+    font-weight:600;
+  }
+  .btn-gray:hover {background:#4b5563;}
+
+  .btn-green {
+    background:var(--green);
+    color:#fff;
+    font-size:0.9rem;
+    font-weight:600;
+    border-radius:10px;
+    padding:8px 22px;
+    display:inline-block;
+    margin-top:8px;
+    box-shadow:0 4px 10px rgba(22,163,74,0.25);
+    text-align:center;
+    white-space:nowrap;
+  }
+  .btn-green:hover {background:#15803d;}
+
+  .question-card {
+    background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:30px 26px;margin-top:20px;max-width:480px;text-align:center;
+  }
+  .question-text {font-size:1rem;line-height:1.5;}
+  .controls {
+    margin-top:16px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .row {
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  footer {
+    margin-top:40px;text-align:center;font-size:0.9rem;color:var(--muted);
+  }
+  .footer-buttons {margin:8px 0;display:flex;gap:10px;justify-content:center;}
+  .btn-footer {
+    border:0;border-radius:8px;padding:8px 14px;color:#fff;text-decoration:none;font-weight:600;
+  }
+  .btn-footer.green {background:var(--green);}
+  .btn-footer.red {background:#dc2626;}
+  a {color:var(--accent);text-decoration:none;}
+  a:hover {text-decoration:underline;}
+  .fade-in {animation:fadeIn .4s ease both;}
+  @keyframes fadeIn {from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+
+  <!-- Landing Card -->
+  <div id="landing" class="card">
+    <h1>Silaturahmi Card Game</h1>
+    <p class="lead">Yuk, mulai perjalanan obrolan hangat lewat 30 kartu silaturahmi.</p>
+    <button id="btnStart" class="btn-blue">Mulai</button>
+  </div>
+
+  <!-- Game Area -->
+  <div id="game" style="display:none">
+    <div class="question-card">
+      <div id="questionBox" class="question-text fade-in">—</div>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <button id="btnBack" class="btn-blue">← Back</button>
+        <button id="btnNext" class="btn-blue">Next →</button>
+      </div>
+      <button id="btnRestart" class="btn-gray">Restart</button>
+      <a id="btnShare" class="btn-green" href="#" target="_blank">Share ke WA/Grup</a>
+    </div>
+
+    <p id="counter" style="text-align:center;color:var(--muted);margin-top:8px;font-size:0.9rem">Kartu 1 dari 30</p>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>Jika suka dengan card game ini & ingin join inner circle kita</p>
+    <div class="footer-buttons">
+      <a href="https://preview.mailerlite.io/forms/1752418/163507515120682176/share" target="_blank" class="btn-footer green">Kumpul Yuk</a>
+      <a href="https://trakteer.id/wewith/link" target="_blank" class="btn-footer red">Support</a>
+    </div>
+    <p><a id="contactLink" href="#">Contact</a> • © Wewith – Silaturahmi Series</p>
+  </footer>
+
+<script>
+const questions=[ /* daftar pertanyaan sama persis */ 
+"Kadang kita sibuk sendiri… <strong>kapan terakhir kita benar-benar ngobrol panjang?</strong>",
+"Eh, kalau inget pertama kali kita ketemu… <strong>apa hal pertama yang kebayang di pikiranmu?</strong>",
+"Pernah nggak kamu kangen… <strong>sama momen sederhana bareng kita?</strong>",
+"Kalau aku jarang muncul lagi… <strong>hal apa dari aku yang paling kamu inget?</strong>",
+"Biar jujur aja… <strong>kapan terakhir kamu doain aku diam-diam?</strong>",
+"Kadang kita bercanda kelewatan… <strong>pernah nggak aku bikin kamu sakit hati?</strong>",
+"Eh, kalau kita jalan bareng seharian tanpa rencana… <strong>kamu pengen kita ngapain?</strong>",
+"Kalau ada satu momen bareng yang bisa diulang… <strong>momen apa yang kamu pilih?</strong>",
+"Pernah nggak kamu ngerasa aku hadir di saat yang tepat… <strong>waktu kamu butuh ditemenin?</strong>",
+"Kadang aku sibuk banget… <strong>gimana caramu ngasih kode kalau kamu kangen?</strong>",
+"Kalau aku tiba-tiba bawa kabar bahagia… <strong>hal pertama apa yang kamu lakuin?</strong>",
+"Eh, seandainya kita bikin tradisi kecil tiap bulan… <strong>menurutmu enaknya ngapain?</strong>",
+"Pernah nggak kita bareng-bareng… <strong>nggak ngapa-ngapain tapi rasanya hangat aja?</strong>",
+"Kalau kita punya satu kata rahasia… <strong>kira-kira apa artinya buat kita?</strong>",
+"Pernah nggak kamu diem-diem jagain aku… <strong>supaya aku nggak salah langkah?</strong>",
+"Kalau aku lama nggak kabar… <strong>kamu bakal nyamperin atau nungguin aja?</strong>",
+"Eh, kalau kita bikin janji kecil sekarang… <strong>apa yang mau kamu pegang sampai nanti?</strong>",
+"Kadang obrolan singkat aja… <strong>bisa bikin hati lebih ringan. Kapan terakhir kali itu terjadi sama kita?</strong>",
+"Kalau ada lagu yang ngingetin kamu ke aku… <strong>lagu apa?</strong>",
+"Pernah nggak kamu doain… <strong>biar persahabatan kita awet sampai tua?</strong>",
+"Kalau aku lagi jatuh… <strong>apa hal sederhana yang bisa kamu lakuin buat angkat aku?</strong>",
+"Eh, kita pernah debat kan… <strong>tapi apa hal kecil yang bikin kita tetep akur?</strong>",
+"Kalau aku hilang sehari… <strong>kamu bakal nyariin ke mana dulu?</strong>",
+"Pernah nggak kamu cerita ke orang lain… <strong>tentang aku, dengan cara yang bikin mereka pengen kenal?</strong>",
+"Kalau kita lagi jauh banget… <strong>apa hal sederhana yang bisa bikin kita tetep deket?</strong>",
+"Kadang kita lupa… <strong>apa doa terbaik yang bisa kita titipin satu sama lain?</strong>",
+"Kalau kita bikin kenangan baru sekarang… <strong>kamu pengen di mana?</strong>",
+"Pernah nggak kamu ngerasa… <strong>Allah jaga silaturahmi kita di saat aku udah nyerah?</strong>",
+"Eh, kalau nanti kita tua… <strong>kamu bayangin kita masih suka ngapain bareng?</strong>",
+"Biar singkat aja… <strong>apa satu hal yang paling kamu syukuri dari adanya aku?</strong>"
+];
+let shuffled=[],current=0;
+const landing=document.getElementById("landing"),
+      game=document.getElementById("game"),
+      questionBox=document.getElementById("questionBox"),
+      btnStart=document.getElementById("btnStart"),
+      btnNext=document.getElementById("btnNext"),
+      btnBack=document.getElementById("btnBack"),
+      btnRestart=document.getElementById("btnRestart"),
+      btnShare=document.getElementById("btnShare"),
+      counter=document.getElementById("counter");
+function shuffle(){
+  shuffled=questions.slice();
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+}
+function render(){
+  questionBox.classList.remove("fade-in");
+  void questionBox.offsetWidth;
+  questionBox.innerHTML=shuffled[current];
+  questionBox.classList.add("fade-in");
+  counter.textContent=`Kartu ${current+1} dari ${shuffled.length}`;
+  btnBack.disabled=(current===0);
+  btnNext.disabled=(current===shuffled.length-1);
+  const plain=shuffled[current].replace(/<[^>]+>/g,"");
+  btnShare.href="https://wa.me/?text="+encodeURIComponent(`${plain}\n\nMain di: ${location.href}`);
+}
+btnStart.onclick=()=>{shuffle();current=0;landing.style.display="none";game.style.display="block";render();};
+btnNext.onclick=()=>{if(current<shuffled.length-1){current++;render();}};
+btnBack.onclick=()=>{if(current>0){current--;render();}};
+btnRestart.onclick=()=>{game.style.display="none";landing.style.display="block";};
+
+/* contact link */
+(function(){
+  const link=document.getElementById("contactLink");
+  const ua=navigator.userAgent.toLowerCase();
+  if(/mobile|android|iphone|ipad/.test(ua)){
+    link.href="mailto:hiimwewith@gmail.com";
+  }else{
+    link.href="https://mail.google.com/mail/?view=cm&fs=1&to=hiimwewith@gmail.com";
+    link.target="_blank"; link.rel="noopener";
+  }
+})();
+</script>
+</body>
+</html>
